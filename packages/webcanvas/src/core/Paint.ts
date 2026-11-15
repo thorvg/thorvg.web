@@ -1,4 +1,5 @@
 import { WasmObject } from '../interop/WasmObject';
+import type { RegistryToken } from '../interop/registry';
 import { getModule, allocString } from '../interop/module';
 import { checkResult, ThorVGResultCode } from '../common/errors';
 import type { BlendMethod, MaskMethod } from '../common/constants';
@@ -84,6 +85,11 @@ export abstract class Paint extends WasmObject {
     if (!handle) return;
     Module._tvg_paint_set_data(ptr, 0);
     paintData.delete(handle);
+  }
+
+  constructor(ptr: number, registry?: FinalizationRegistry<RegistryToken>) {
+    super(ptr, registry);
+    if (registry) getModule()._tvg_paint_ref(ptr);
   }
 
   protected _cleanup(ptr: number): void {
@@ -433,7 +439,6 @@ export abstract class Paint extends WasmObject {
     const Module = getModule();
     const result = Module._tvg_paint_set_clip(this.ptr, clipper.ptr);
     checkResult(result, 'clip');
-    Module._tvg_paint_ref(clipper.ptr);
     return this;
   }
 
@@ -464,7 +469,6 @@ export abstract class Paint extends WasmObject {
     const Module = getModule();
     const result = Module._tvg_paint_set_mask_method(this.ptr, target.ptr, method);
     checkResult(result, 'mask');
-    Module._tvg_paint_ref(target.ptr);
     return this;
   }
 
