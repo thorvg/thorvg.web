@@ -63,9 +63,22 @@ export default class PerfMonitor {
     if (!this.#manual) {
       this.#manual = true;
       cancelAnimationFrame(this.#raf);
+      clearInterval(this.#timer);
+      this.#timer = setInterval(() => this.#sample(), SAMPLE_MS);
       this.#frames = 0;
       this.#windowFrames = 0;
       this.#windowStart = performance.now();
+      this.#fps = 0;
+      this.#sampled = false;
+      for (const key of Object.keys(this.#history) as Key[]) {
+        this.#history[key] = [];
+        this.#sum[key] = { acc: 0, count: 0 };
+      }
+      delete this.#ui.fps.element.dataset.tooltip;
+      this.#ui.fps.set('–', []);
+      this.#ui.mem.set('–', []);
+      this.#render();
+      return;
     }
     this.#frames++;
   }
