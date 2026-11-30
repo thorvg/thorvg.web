@@ -23,6 +23,7 @@ export default class PerfMonitor {
   #fps = 0;
   #open = false;
   #sampled = false;
+  #warmup = true;
   #history: Record<Key, number[]> = { fps: [], js: [], wasm: [], gpu: [], total: [] };
   #sum: Record<Key, { acc: number; count: number }> = {
     fps: { acc: 0, count: 0 }, js: { acc: 0, count: 0 }, wasm: { acc: 0, count: 0 }, gpu: { acc: 0, count: 0 }, total: { acc: 0, count: 0 },
@@ -70,6 +71,7 @@ export default class PerfMonitor {
       this.#windowStart = performance.now();
       this.#fps = 0;
       this.#sampled = false;
+      this.#warmup = true;
       for (const key of Object.keys(this.#history) as Key[]) {
         this.#history[key] = [];
         this.#sum[key] = { acc: 0, count: 0 };
@@ -119,9 +121,14 @@ export default class PerfMonitor {
 
   #sample(): void {
     const now = performance.now();
-    this.#fps = ((this.#frames - this.#windowFrames) * 1000) / (now - this.#windowStart);
+    const fps = ((this.#frames - this.#windowFrames) * 1000) / (now - this.#windowStart);
     this.#windowStart = now;
     this.#windowFrames = this.#frames;
+    if (this.#warmup) {
+      this.#warmup = false;
+      return;
+    }
+    this.#fps = fps;
 
     const mem = this.memory();
     this.#add('fps', this.#fps);
