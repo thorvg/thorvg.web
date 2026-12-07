@@ -54,6 +54,7 @@ export default `
 .row svg { flex: 1; min-width: 0; }
 
 .bar {
+  position: relative;
   display: inline-flex;
   max-width: 100%;
   align-items: stretch;
@@ -88,6 +89,7 @@ button.cell:hover { background: rgba(255, 255, 255, 0.05); }
 .metric .value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .metric svg { flex-shrink: 0; }
 .metric[data-tooltip]:hover::after { content: attr(data-tooltip); position: absolute; bottom: 100%; padding: 4px 8px; background: rgba(17, 24, 39, 0.95); }
+.metric[data-tooltip][data-tooltip-below]:hover::after { top: 100%; bottom: auto; }
 
 @media (min-width: 640px) {
   .cell { min-width: 172px; }
