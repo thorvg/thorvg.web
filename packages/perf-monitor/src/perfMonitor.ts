@@ -35,6 +35,10 @@ export default class PerfMonitor {
     this.dom = host;
 
     const fps = metric('FPS', '#00deb5', sparkline('#00deb5', { min: 0 }));
+    fps.element.addEventListener('pointerenter', () => {
+      const { top, bottom } = bar.getBoundingClientRect();
+      fps.element.toggleAttribute('data-tooltip-below', innerHeight - bottom > top);
+    });
     const fpsCell = el('div', 'cell');
     fpsCell.append(fps.element);
 
