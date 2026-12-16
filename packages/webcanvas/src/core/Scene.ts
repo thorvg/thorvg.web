@@ -158,8 +158,6 @@ export class Scene extends Paint {
    * scene.add(shape);
    * scene.motionBlur(30, 45, 75); // 30px blur along the 45° direction
    * ```
-   *
-   * @beta
    */
   public motionBlur(distance: number, angle: number = 0, quality: number = 75): this {
     const Module = getModule();

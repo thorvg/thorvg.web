@@ -45,8 +45,6 @@ import { getModule } from '../interop/module';
  *
  * canvas.add(shape);
  * ```
- *
- * @beta
  */
 export class ConicGradient extends Fill {
   /**
