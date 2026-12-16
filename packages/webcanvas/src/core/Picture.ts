@@ -25,8 +25,6 @@ import type { MimeType } from '../common/constants';
  * @returns `true` if you resolved the asset, `false` otherwise.
  *
  * @category Picture
- *
- * @beta
  */
 export type AssetResolver = (paint: Paint, src: string) => boolean;
 
@@ -173,8 +171,6 @@ export class Picture extends Paint {
    * ```
    *
    * @see {@link AssetResolver}
-   *
-   * @beta
    */
   public resolver(callback: AssetResolver | null): this {
     const Module = getModule();
