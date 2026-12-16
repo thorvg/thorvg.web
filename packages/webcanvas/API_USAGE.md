@@ -1467,6 +1467,20 @@ animation.quality(80);
 
 ---
 
+### LottieAnimation.expressions()
+
+Checks whether Lottie expressions are supported in this build.
+
+```typescript
+if (TVG.LottieAnimation.expressions()) {
+  console.log('Lottie expressions are supported');
+}
+```
+
+**Returns:** `boolean` - `true` if expression support is enabled, otherwise `false`
+
+---
+
 ## Gradients
 
 Creates linear, radial and conic gradients.
