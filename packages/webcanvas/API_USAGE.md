@@ -112,6 +112,7 @@ const canvas = new TVG.Canvas(target, options);
 - `options.renderer?: RendererType` - Renderer type (default: `'gl'`)
 - `options.width?: number` - Canvas width (default: 800)
 - `options.height?: number` - Canvas height (default: 600)
+- `options.engineOption?: EngineOption` - Rendering engine behavior option (default: `EngineOption.Default`)
 
 **Example:**
 ```typescript
@@ -1879,6 +1880,21 @@ enum TextWrapMode {
 ```
 
 **Type:** `'none' | 'character' | 'word' | 'smart' | 'ellipsis'`
+
+---
+
+### EngineOption
+
+Rendering engine behavior options. Currently only the `'sw'` renderer supports `SmartRender` and `Aliased`.
+
+```typescript
+enum EngineOption {
+  None = 0,             // Disable all optional behaviors
+  Default = 1 << 0,     // Default rendering mode
+  SmartRender = 1 << 1, // Automatic partial (smart) rendering
+  Aliased = 1 << 2,     // Disable anti-aliased rendering
+}
+```
 
 ---
 
