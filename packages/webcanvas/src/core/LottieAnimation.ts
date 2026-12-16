@@ -73,6 +73,7 @@ export class LottieAnimation extends Animation {
   #audio: LottieAudio | null = null;
   #resolverPtr: number | null = null;
   #audioData = new Map<number, Uint8Array>();
+  #tweenTarget: number | null = null;
 
   constructor() {
     const Module = getModule();
@@ -84,6 +85,7 @@ export class LottieAnimation extends Animation {
    * @param data - Lottie JSON data as Uint8Array or string
    */
   public override load(data: Uint8Array | string): this {
+    this.#tweenTarget = null;
     super.load(data);
     this.#attachAudio();
     return this;
@@ -97,6 +99,7 @@ export class LottieAnimation extends Animation {
   public override frame(frameNumber?: number): number | this {
     if (frameNumber === undefined) return super.frame();
 
+    this.#tweenTarget = null;
     super.frame(frameNumber);
     this.#syncAudio(frameNumber);
     return this;
@@ -288,6 +291,63 @@ export class LottieAnimation extends Animation {
     const Module = getModule();
     const result = Module._tvg_lottie_animation_del_slot(this.ptr, id);
     checkResult(result, 'del');
+    return this;
+  }
+
+  /**
+   * Set the target frame for dynamic tweening.
+   *
+   * Starts a dynamic interpolation from the current animation frame toward `to`.
+   * Use {@link tween} to update the interpolation progress.
+   *
+   * @param to - The target frame number of the interpolation
+   *
+   * @remarks
+   * The dynamic tweening set by this method is discarded when {@link frame} is called.
+   *
+   * @example
+   * ```typescript
+   * animation.tweenTo(60);
+   * // In an animation loop, advance progress from 0.0 to 1.0
+   * animation.tween(progress);
+   * canvas.update().render();
+   * ```
+   *
+   * @see {@link tween}
+   */
+  public tweenTo(to: number): this {
+    const Module = getModule();
+    const result = Module._tvg_lottie_animation_tween_to(this.ptr, to);
+    if (result !== ThorVGResultCode.Success) {
+      checkResult(result, 'tweenTo');
+      return this;
+    }
+    this.#tweenTarget = to;
+    return this;
+  }
+
+  /**
+   * Update the current tween toward the target frame.
+   *
+   * Advances the interpolation started by {@link tweenTo} using the given progress value.
+   *
+   * @param progress - The current progress of the interpolation (range: 0.0 to 1.0)
+   *
+   * @remarks
+   * {@link tweenTo} must be called before calling this method.
+   *
+   * @see {@link tweenTo}
+   */
+  public tween(progress: number): this {
+    const Module = getModule();
+    const result = Module._tvg_lottie_animation_tween_go(this.ptr, progress);
+    if (result !== ThorVGResultCode.Success) {
+      checkResult(result, 'tween');
+      return this;
+    }
+    if (this.#tweenTarget !== null && Math.abs(progress - 1) <= 5e-5) {
+      this._syncFrame(this.#tweenTarget);
+    }
     return this;
   }
 

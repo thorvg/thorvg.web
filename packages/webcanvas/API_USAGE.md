@@ -1411,6 +1411,47 @@ animation.del(id);
 
 ---
 
+### animation.tweenTo()
+
+Sets the target frame for dynamic tweening from the current animation frame.
+
+```typescript
+animation.tweenTo(to);
+```
+
+**Parameters:**
+- `to: number` - Target frame number of the interpolation
+
+**Returns:** `this`
+
+**Note:** Dynamic tweening is discarded when `frame()` is called.
+
+---
+
+### animation.tween()
+
+Advances the dynamic tween started by `tweenTo()` using the given progress value.
+
+```typescript
+animation.tween(progress);
+```
+
+**Parameters:**
+- `progress: number` - Interpolation progress (range: `0.0` to `1.0`)
+
+**Returns:** `this`
+
+**Example:**
+```typescript
+animation.tweenTo(60);
+animation.tween(0.5);
+canvas.update().render();
+```
+
+**Note:** `tweenTo()` must be called before calling `tween()`.
+
+---
+
 ### animation.quality()
 
 Sets the quality level for Lottie effects such as blur and shadows.

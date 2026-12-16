@@ -190,6 +190,11 @@ export class Animation extends WasmObject {
     return this.#currentFrame;
   }
 
+  /** @internal */
+  protected _syncFrame(frameNumber: number): void {
+    this.#currentFrame = frameNumber;
+  }
+
   /**
    * Set the playback segment (for partial playback)
    * @param begin - Segment begin frame
