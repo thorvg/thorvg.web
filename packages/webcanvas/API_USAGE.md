@@ -646,9 +646,10 @@ picture.load(data, options?);
 
 **Parameters:**
 - `data: Uint8Array | string` - Image data (SVG can be string)
-- `options.format?: 'svg' | 'png' | 'jpg' | 'jpeg' | 'webp' | 'lottie' | 'json'` - File format (default: 'svg')
+- `options.type?: MimeType` - MIME type or format hint (e.g., `'svg'`, `'png'`, `'jpg'`, `'webp'`, `'raw'`, `'lot'`; default: `'svg'`)
 - `options.width?: number` - Width for raw image format
 - `options.height?: number` - Height for raw image format
+- `options.stride?: number` - Pixel stride for raw image format (default: `width`)
 - `options.colorSpace?: ColorSpace` - Color space for raw image format
 
 **Returns:** `this`

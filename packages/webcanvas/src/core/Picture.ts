@@ -38,6 +38,8 @@ export interface LoadDataOptions {
   width?: number;
   /** Height of raw image (required for type='raw') */
   height?: number;
+  /** Pixel stride of raw image (optional for type='raw', default: width) */
+  stride?: number;
   /** Color space of raw image (required for type='raw', default: ColorSpace.ARGB8888) */
   colorSpace?: ColorSpace;
 }
@@ -232,7 +234,7 @@ export class Picture extends Paint {
    */
   public load(data: Uint8Array | string, options: LoadDataOptions = {}): this {
     const Module = getModule();
-    const { type = 'svg', width, height, colorSpace = ColorSpace.ARGB8888 } = options;
+    const { type = 'svg', width, height, stride, colorSpace = ColorSpace.ARGB8888 } = options;
 
     // Convert string to Uint8Array if needed
     const dataArray = typeof data === 'string' ? new TextEncoder().encode(data) : data;
@@ -244,22 +246,33 @@ export class Picture extends Paint {
         return this;
       }
 
-      // Allocate WASM memory
-      const dataPtr = Module._malloc(dataArray.length);
-      Module.HEAPU8.set(dataArray, dataPtr);
+      const pixelStride = stride ?? width;
+      const requiredBytes = pixelStride * height * 4;
+      if (width <= 0 || height <= 0 || pixelStride < width || dataArray.length < requiredBytes) {
+        checkResult(ThorVGResultCode.InvalidArguments, 'load');
+        return this;
+      }
+
+      // Allocate WASM memory (ownership is transferred to ThorVG on success)
+      const dataPtr = Module._malloc(requiredBytes);
+      let result: number = ThorVGResultCode.Unknown;
 
       try {
-        const result = Module._tvg_picture_load_raw(
+        Module.HEAPU8.set(dataArray.subarray(0, requiredBytes), dataPtr);
+        result = Module._tvg_picture_load_pixels(
           this.ptr,
           dataPtr,
+          pixelStride,
           width,
           height,
           colorSpace,
-          1,
+          0,
         );
         checkResult(result, 'load');
       } finally {
-        Module._free(dataPtr);
+        if (result !== ThorVGResultCode.Success) {
+          Module._free(dataPtr);
+        }
       }
 
       return this;
