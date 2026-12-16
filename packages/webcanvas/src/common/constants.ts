@@ -159,8 +159,8 @@ export enum MaskMethod {
 /**
  * Enumeration to specify rendering engine behavior.
  *
- * The availability or behavior of SmartRender may vary depending on backend support.
- * Currently only the 'sw' renderer supports SmartRender.
+ * The availability or behavior of options may vary depending on backend support.
+ * Currently only the 'sw' renderer supports SmartRender and Aliased.
  * @category Canvas
  */
 export enum EngineOption {
@@ -170,6 +170,8 @@ export enum EngineOption {
   Default = 1 << 0,
   /** Enables automatic partial (smart) rendering optimizations. */
   SmartRender = 1 << 1,
+  /** Disables anti-aliased rendering. */
+  Aliased = 1 << 2,
 }
 
 /**
