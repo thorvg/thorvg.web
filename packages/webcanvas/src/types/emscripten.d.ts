@@ -190,13 +190,14 @@ export interface ThorVGCAPI {
     rpath: string | number,
     copy: number
   ): number;
-  _tvg_picture_load_raw(
+  _tvg_picture_load_pixels(
     picture: number,
     data: number,
+    stride: number,
     width: number,
     height: number,
     colorSpace: number,
-    copy: number
+    userOwned: number
   ): number;
   _tvg_picture_set_size(picture: number, w: number, h: number): number;
   _tvg_picture_get_size(picture: number, w: number, h: number): number;

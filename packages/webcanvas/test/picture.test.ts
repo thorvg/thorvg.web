@@ -46,6 +46,16 @@ describe('Picture', () => {
     expect(() => picture.load(TEST_RAW, { type: 'raw', width: 1 })).toThrow();
   });
 
+  it('load RAW image with custom stride returns this', () => {
+    const TVG = getTVG();
+    const picture = new TVG.Picture();
+    const padded = new Uint8Array(4 * 2 * 4).fill(255);
+    expect(
+      picture.load(padded, { type: 'raw', width: 2, height: 2, stride: 4, colorSpace: TVG.ColorSpace.ARGB8888 }),
+    ).toBe(picture);
+    expect(picture.size()).toEqual({ width: 2, height: 2 });
+  });
+
   it('filter returns this', () => {
     const TVG = getTVG();
     const picture = new TVG.Picture();
