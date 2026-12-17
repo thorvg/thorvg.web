@@ -3,6 +3,7 @@
  */
 
 import { getModule, hasModule, deleteFunction } from './module';
+import { Paint } from '../core/Paint';
 import type { VideoResource } from '../core/media/Video';
 
 export interface RegistryToken {
@@ -33,7 +34,9 @@ function createMediaRegistry(): FinalizationRegistry<VideoResource> {
     res.worker?.terminate();
     res.audio?.close();
     if (res.ptr && hasModule()) {
-      getModule()._tvg_video_del(res.ptr);
+      const Module = getModule();
+      Paint.releaseData(Module._tvg_video_get_picture(res.ptr));
+      Module._tvg_video_del(res.ptr);
     }
   });
 }

@@ -5,6 +5,7 @@
 
 import { getModule, allocString } from '../../interop/module';
 import { videoRegistry } from '../../interop/registry';
+import { Paint } from '../Paint';
 import { Picture } from '../Picture';
 import type { Canvas } from '../Canvas';
 import { AudioSink } from './Audio';
@@ -319,7 +320,9 @@ export class Video {
       this.#audio = null;
     }
     if (this.#ptr) {
-      getModule()._tvg_video_del(this.#ptr);
+      const Module = getModule();
+      Paint.releaseData(Module._tvg_video_get_picture(this.#ptr));
+      Module._tvg_video_del(this.#ptr);
       this.#ptr = 0;
       this.#picture = null;
     }

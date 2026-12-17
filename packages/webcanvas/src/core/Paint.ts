@@ -1,6 +1,6 @@
 import { WasmObject } from '../interop/WasmObject';
 import { getModule, allocString } from '../interop/module';
-import { checkResult } from '../common/errors';
+import { checkResult, ThorVGResultCode } from '../common/errors';
 import type { BlendMethod, MaskMethod } from '../common/constants';
 
 /**
@@ -55,6 +55,9 @@ export interface Matrix {
 type PaintFactory = (ptr: number) => Paint;
 const paintFactories = new Map<number, PaintFactory>();
 
+const paintData = new Map<number, unknown>();
+let nextDataHandle = 1;
+
 /**
  * Base class for all drawable objects
  * @category Paint
@@ -69,9 +72,26 @@ export abstract class Paint extends WasmObject {
     paintFactories.set(type, factory);
   }
 
+  /** @internal */
+  static clearData(): void {
+    paintData.clear();
+  }
+
+  /** @internal */
+  static releaseData(ptr: number): void {
+    const Module = getModule();
+    const handle = Module._tvg_paint_get_data(ptr) >>> 0;
+    if (!handle) return;
+    Module._tvg_paint_set_data(ptr, 0);
+    paintData.delete(handle);
+  }
+
   protected _cleanup(ptr: number): void {
     const Module = getModule();
-    Module._tvg_paint_unref(ptr, 1);
+    const handle = Module._tvg_paint_get_data(ptr) >>> 0;
+    if (Module._tvg_paint_unref(ptr, 1) === 0 && handle) {
+      paintData.delete(handle);
+    }
   }
 
   /**
@@ -98,6 +118,48 @@ export abstract class Paint extends WasmObject {
     } else {
       checkResult(Module._tvg_paint_set_id(this.ptr, value), 'id');
     }
+  }
+
+  /**
+   * User-defined data associated with this paint object.
+   *
+   * Defaults to `null`. Assign `null` or `undefined` to clear.
+   * Data on a paint inside a picture is not released with the picture, so clear it first.
+   *
+   * @example
+   * ```typescript
+   * paint.data = { label: 'star' };
+   * console.log(paint.data); // { label: 'star' }
+   * paint.data = null;
+   * ```
+   */
+  public get data(): unknown {
+    const handle = getModule()._tvg_paint_get_data(this.ptr) >>> 0;
+    return handle ? (paintData.get(handle) ?? null) : null;
+  }
+
+  public set data(value: unknown) {
+    const Module = getModule();
+    const ptr = this.ptr;
+
+    if (value === null || value === undefined) {
+      Paint.releaseData(ptr);
+      return;
+    }
+
+    const prevHandle = Module._tvg_paint_get_data(ptr) >>> 0;
+    if (prevHandle) {
+      paintData.set(prevHandle, value);
+      return;
+    }
+
+    const handle = nextDataHandle++;
+    const result = Module._tvg_paint_set_data(ptr, handle);
+    if (result !== ThorVGResultCode.Success) {
+      checkResult(result, 'data');
+      return;
+    }
+    paintData.set(handle, value);
   }
 
   /**

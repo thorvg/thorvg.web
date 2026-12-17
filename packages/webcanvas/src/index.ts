@@ -277,6 +277,7 @@ function term(): void {
 
   // Terminate ThorVG engine
   Module.term();
+  Paint.clearData();
 
   // Clear global references
   globalThis.__ThorVGModule = undefined;
