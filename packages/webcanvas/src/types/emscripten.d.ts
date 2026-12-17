@@ -93,6 +93,8 @@ export interface ThorVGCAPI {
   ): number;
   _tvg_paint_get_id(paint: number): number;
   _tvg_paint_set_id(paint: number, id: number): number;
+  _tvg_paint_get_data(paint: number): number;
+  _tvg_paint_set_data(paint: number, data: number): number;
   _tvg_paint_get_type(paint: number, typePtr: number): number;
 
   // Shape functions

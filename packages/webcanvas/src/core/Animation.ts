@@ -6,6 +6,7 @@
 import { getModule } from '../interop/module';
 import { WasmObject } from '../interop/WasmObject';
 import { animationRegistry } from '../interop/registry';
+import { Paint } from './Paint';
 import { Picture } from './Picture';
 import { checkResult, handleError, ThorVGResultCode } from '../common/errors';
 
@@ -119,6 +120,7 @@ export class Animation extends WasmObject {
 
   protected _cleanup(ptr: number): void {
     const Module = getModule();
+    Paint.releaseData(Module._tvg_animation_get_picture(ptr));
     Module._tvg_animation_del(ptr);
   }
 

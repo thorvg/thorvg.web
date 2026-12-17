@@ -1702,6 +1702,27 @@ paint.scale(factor);
 
 ### Property Methods
 
+#### paint.data
+
+Gets or sets user-defined data associated with the paint object.
+
+```typescript
+// Setter
+paint.data = { label: 'star' };
+
+// Getter
+const data = paint.data;
+
+// Clear
+paint.data = null;
+```
+
+**Type:** `unknown` (defaults to `null`)
+
+**Note:** Assign `null` or `undefined` to clear stored data. Data is not released automatically for paints inside a picture, or paints disposed before their scene is cleared, so clear it first.
+
+---
+
 #### paint.opacity()
 
 Gets or sets opacity.
