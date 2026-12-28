@@ -25,6 +25,7 @@ import { lottieAudioExample } from './lottie-audio';
 import { lottieExpressionsExample } from './lottie-expressions';
 import { lottieInteractionExample } from './lottie-interaction';
 import { lottieSlotExample } from './lottie-slot';
+import { lottieTweeningExample } from './lottie-tweening';
 import { maskingExample } from './masking';
 import { maskingMethodsExample } from './masking-methods';
 import { motionBlurExample } from './motion-blur';
@@ -115,6 +116,7 @@ export const showcaseExamples: ShowcaseExample[] = [
   lottieExpressionsExample,
   lottieInteractionExample,
   lottieSlotExample,
+  lottieTweeningExample,
   pictureExample,
   pictureDataExample,
   pictureJpgExample,
