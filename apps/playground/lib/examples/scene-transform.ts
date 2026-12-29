@@ -20,16 +20,7 @@ const canvas = new TVG.Canvas('#canvas', {
   height: 600,
 });
 
-const startTime = Date.now();
-
-function animate() {
-  const elapsed = Date.now() - startTime;
-  const duration = 2000; // play time 2 sec.
-  let progress = (elapsed % duration) / duration;
-  if (Math.floor(elapsed / duration) % 2 !== 0) progress = 1 - progress;
-
-  canvas.clear();
-
+function createScene() {
   //Create a Scene1
   const scene = new TVG.Scene();
 
@@ -54,7 +45,6 @@ function animate() {
 
   scene.translate(268.75, 268.75);
   scene.scale(0.7);
-  scene.rotate(360 * progress);
 
   //Create Scene2
   const scene2 = new TVG.Scene();
@@ -97,13 +87,27 @@ function animate() {
   scene2.add(shape5);
 
   scene2.translate(312.5, 218.75);
-  scene2.rotate(360 * progress);
 
   //Push scene2 onto the scene
   scene.add(scene2);
 
   //Draw the Scene onto the Canvas
   canvas.add(scene);
+  return { scene, scene2 };
+}
+
+const { scene, scene2 } = createScene();
+const startTime = Date.now();
+
+function animate() {
+  const elapsed = Date.now() - startTime;
+  const duration = 2000; // play time 2 sec.
+  let progress = (elapsed % duration) / duration;
+  if (Math.floor(elapsed / duration) % 2 !== 0) progress = 1 - progress;
+
+  scene.rotate(360 * progress);
+  scene2.rotate(360 * progress);
+  canvas.update();
   canvas.render();
 
   requestAnimationFrame(animate);
