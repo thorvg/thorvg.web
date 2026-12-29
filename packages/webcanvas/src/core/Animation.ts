@@ -301,6 +301,7 @@ export class Animation extends WasmObject {
 
   /**
    * Manually dispose of this animation and free its WASM memory
+   * The picture is disposed as well, so remove it from the canvas or scene first.
    */
   public override dispose(): void {
     if (this.isDisposed) {
@@ -311,8 +312,8 @@ export class Animation extends WasmObject {
     this.#info = null;
 
     if (this.#picture) {
-      this.#picture.resolver(null);
-      this.#picture._owner = null;
+      if (!this.#picture.isDisposed) this.#picture.resolver(null);
+      this.#picture.dispose();
       this.#picture = null;
     }
 

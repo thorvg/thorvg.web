@@ -81,7 +81,9 @@ export class Scene extends Paint {
     const Module = getModule();
 
     if (paint) {
-      const result = Module._tvg_scene_remove(this.ptr, paint.ptr);
+      const ptr = paint.ptr;
+      if (!ptr) return this; // 0 would remove all paints
+      const result = Module._tvg_scene_remove(this.ptr, ptr);
       checkResult(result, 'remove');
     } else {
       // Remove all

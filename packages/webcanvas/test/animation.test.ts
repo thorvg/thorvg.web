@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Animation } from '../src/core/Animation';
 import { Picture } from '../src/core/Picture';
 import { assertGCCleanup, assertNoDoubleFree, canForceGC, getTVG } from './helpers';
+import { getModule } from '../src/interop/module';
 
 
 const MINIMAL_LOTTIE = JSON.stringify({
@@ -134,6 +135,25 @@ describe('Animation', () => {
     const TVG = getTVG();
     const anim = new TVG.Animation();
     expect(() => anim.dispose()).not.toThrow();
+  });
+
+  it('picture is disposed with the animation', () => {
+    const TVG = getTVG();
+    const anim = new TVG.Animation();
+    const picture = anim.picture!;
+    anim.dispose();
+    expect(picture.isDisposed).toBe(true);
+    expect(() => picture.opacity()).toThrow('Object has been disposed');
+  });
+
+  it('disposing the picture does not free it from the animation', () => {
+    const TVG = getTVG();
+    const anim = new TVG.Animation();
+    const unref = vi.spyOn(getModule(), '_tvg_paint_unref');
+    anim.picture!.dispose();
+    expect(unref).not.toHaveBeenCalled();
+    expect(() => anim.dispose()).not.toThrow();
+    unref.mockRestore();
   });
 
   it('dispose + GC should not double-free', () => {

@@ -1229,7 +1229,7 @@ const time = animation.getCurrentTime();
 
 ### animation.dispose()
 
-Destroys the animation and frees resources.
+Destroys the animation and frees resources. The picture is disposed as well, so remove it from the canvas or scene first.
 
 ```typescript
 animation.dispose();
