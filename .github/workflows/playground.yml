@@ -1,9 +1,6 @@
 name: Playground
-env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PLAYGROUND_PROJECT_ID }}
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
     paths:
@@ -14,11 +11,15 @@ on:
       - '!**/*.md'
       - '!packages/webcanvas/test/**'
 
+permissions:
+  contents: read
+
 jobs:
   preview-playground:
     name: Preview Playground
     runs-on: ubuntu-latest
-    environment: ${{ github.event.pull_request.head.repo.full_name != github.repository && 'external' || '' }}
+    outputs:
+      preview_url: ${{ steps.deploy-preview.outputs.preview_url }}
 
     steps:
       - name: Checkout code
@@ -26,7 +27,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           submodules: recursive
-          allow-unsafe-pr-checkout: true # fork PRs require reviewers (environment: external)
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v5
@@ -66,29 +67,52 @@ jobs:
         run: pnpm --filter @thorvg/webcanvas build
 
       - name: Install Vercel CLI
+        if: &can-deploy >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]' &&
+          github.event.pull_request.user.login != 'dependabot[bot]'
         run: npm install --global vercel@latest
 
       - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+        if: *can-deploy
+        env: &vercel-env
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PLAYGROUND_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
 
       - name: Build Playground
-        run: |
-          pnpm --filter playground build
-          vercel build --token=${{ secrets.VERCEL_TOKEN }}
+        run: pnpm --filter playground build
+
+      - name: Build Vercel Preview
+        if: *can-deploy
+        env: *vercel-env
+        run: vercel build --token="$VERCEL_TOKEN"
 
       - name: Deploy Playground Preview
+        if: *can-deploy
         id: deploy-preview
+        env: *vercel-env
         run: |
-          url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
-          echo "preview_url=$url" >> $GITHUB_OUTPUT
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          echo "preview_url=$url" >> "$GITHUB_OUTPUT"
 
+  comment-preview:
+    name: Comment Preview URL
+    needs: preview-playground
+    if: needs.preview-playground.outputs.preview_url != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
       - name: Comment PR with preview URL
-        if: ${{ github.actor != 'dependabot[bot]' }}
         uses: actions/github-script@v9
+        env:
+          PREVIEW_URL: ${{ needs.preview-playground.outputs.preview_url }}
         with:
           script: |
             const header = '## Playground Preview';
-            const body = `${header}\n\n🎮 Playground: ${{ steps.deploy-preview.outputs.preview_url }}`;
+            const body = `${header}\n\n🎮 Playground: ${process.env.PREVIEW_URL}`;
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
 
