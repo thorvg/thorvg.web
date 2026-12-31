@@ -97,7 +97,8 @@ export class CodeSandbox {
         construct: (target, args, newTarget) => {
           const instance: unknown = Reflect.construct(target, args, newTarget);
           if (!isDisposable(instance)) throw new TypeError(`${name} did not construct a disposable object`);
-          return this.own(instance);
+          if (this.#disposed || instance instanceof TVG.Animation || instance instanceof TVG.Video) return this.own(instance);
+          return instance;
         },
       }));
     }
