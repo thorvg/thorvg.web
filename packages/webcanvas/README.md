@@ -122,9 +122,14 @@ canvas.render();
 
 Then you can acquire the rendered image from the canvas element.
 
-Lastly, terminate the engine after its usage:
+Lastly, release the resources after their usage:
 
 ```typescript
+rect.dispose();
+circle.dispose();
+path.dispose();
+canvas.destroy();
+
 TVG.term();
 ```
 
@@ -181,22 +186,15 @@ Cross-Origin-Embedder-Policy: require-corp
 
 ## Memory Management
 
-WebCanvas provides automatic memory management through FinalizationRegistry, but you can also manage memory explicitly:
+Release the objects first and the canvas last:
 
 ```typescript
-// Automatic cleanup when GC runs
-const shape = new TVG.Shape();
-canvas.add(shape);
-shape = null; // Call dispose()
-
-// Explicit cleanup (recommended for predictable memory management)
-shape.dispose();
-picture.dispose();
 animation.dispose();
-
-// Terminate WASM module (call this when done)
-TVG.term();
+shape.dispose();
+canvas.destroy();
 ```
+
+`Shape`, `Scene`, `Picture` and `Text` can also be released by the garbage collector, but `Canvas`, a playing `Animation` and a loaded `Video` are not. See [Lifecycle and Memory Management](./API_USAGE.md#lifecycle-and-memory-management) for details.
 
 [Back to contents](#contents)
 <br />

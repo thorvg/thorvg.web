@@ -97,6 +97,12 @@ export class CodeSandbox {
         construct: (target, args, newTarget) => {
           const instance: unknown = Reflect.construct(target, args, newTarget);
           if (!isDisposable(instance)) throw new TypeError(`${name} did not construct a disposable object`);
+          // FIXME: Animation and Video must always be disposed, but samples often don't do it.
+          // The Playground keeps them in #owned and disposes them when the sample ends.
+          // Ones the sample already disposed also stay there until then (~0.2 MB per 1,000 Animations).
+          //
+          // If #disposed is set, the sample has already ended but its async code is still running (e.g. after an await).
+          // No later cleanup will run, so own() disposes any new object immediately.
           if (this.#disposed || instance instanceof TVG.Animation || instance instanceof TVG.Video) return this.own(instance);
           return instance;
         },

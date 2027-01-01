@@ -2,6 +2,9 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { getTVG } from './helpers';
 import type { Canvas } from '../src/core/Canvas';
 import type { Animation } from '../src/core/Animation';
+import type { Picture } from '../src/core/Picture';
+import type { Scene } from '../src/core/Scene';
+import type { Shape } from '../src/core/Shape';
 
 
 const isHappyDom = () => globalThis.__TEST_ENV === 'happy-dom';
@@ -59,15 +62,19 @@ function destroyTestCanvas({ id, tvg }: TestCanvas): void {
 
 describe('Shape renders to canvas', () => {
   let tc: TestCanvas;
+  let shape: Shape | undefined;
 
   beforeAll(() => { tc = createTestCanvas(); });
-  afterAll(() => destroyTestCanvas(tc));
+  afterAll(() => {
+    shape?.dispose();
+    destroyTestCanvas(tc);
+  });
 
   it.skipIf(!canRender())('add(shape).render() completes without error', () => {
     const TVG = getTVG();
-    const shape = new TVG.Shape();
+    shape = new TVG.Shape();
     shape.appendRect(0, 0, 100, 100).fill(255, 0, 0, 255);
-    expect(() => tc.tvg.add(shape).render()).not.toThrow();
+    expect(() => tc.tvg.add(shape!).render()).not.toThrow();
   });
 
   it.skipIf(!canCheckPixels())('render writes non-zero pixels to canvas', () => {
@@ -78,15 +85,19 @@ describe('Shape renders to canvas', () => {
 
 describe('SVG Picture renders to canvas', () => {
   let tc: TestCanvas;
+  let picture: Picture | undefined;
 
   beforeAll(() => { tc = createTestCanvas(); });
-  afterAll(() => destroyTestCanvas(tc));
+  afterAll(() => {
+    picture?.dispose();
+    destroyTestCanvas(tc);
+  });
 
   it.skipIf(!canRender())('add(svgPicture).render() completes without error', () => {
     const TVG = getTVG();
-    const picture = new TVG.Picture();
+    picture = new TVG.Picture();
     picture.load(TEST_SVG, { type: 'svg' }).size(100, 100);
-    expect(() => tc.tvg.add(picture).render()).not.toThrow();
+    expect(() => tc.tvg.add(picture!).render()).not.toThrow();
   });
 
   it.skipIf(!canCheckPixels())('SVG render writes non-zero pixels to canvas', () => {
@@ -109,8 +120,8 @@ describe('Animation primary flow renders to canvas', () => {
   });
 
   afterAll(() => {
-    destroyTestCanvas(tc);
     anim.dispose();
+    destroyTestCanvas(tc);
   });
 
   it.skipIf(!canRender())('Animation.load() → canvas.add(picture).update().render() completes without error', () => {
@@ -133,17 +144,23 @@ describe('Animation primary flow renders to canvas', () => {
 
 describe('Scene containing Shape renders to canvas', () => {
   let tc: TestCanvas;
+  let scene: Scene | undefined;
+  let shape: Shape | undefined;
 
   beforeAll(() => { tc = createTestCanvas(); });
-  afterAll(() => destroyTestCanvas(tc));
+  afterAll(() => {
+    scene?.dispose();
+    shape?.dispose();
+    destroyTestCanvas(tc);
+  });
 
   it.skipIf(!canRender())('add(scene).render() completes without error', () => {
     const TVG = getTVG();
-    const scene = new TVG.Scene();
-    const shape = new TVG.Shape();
+    scene = new TVG.Scene();
+    shape = new TVG.Shape();
     shape.appendRect(0, 0, 100, 100).fill(0, 0, 255, 255);
     scene.add(shape);
-    expect(() => tc.tvg.add(scene).render()).not.toThrow();
+    expect(() => tc.tvg.add(scene!).render()).not.toThrow();
   });
 
   it.skipIf(!canCheckPixels())('scene render writes non-zero pixels to canvas', () => {
@@ -155,6 +172,7 @@ describe('Scene containing Shape renders to canvas', () => {
 describe('Animation and SVG Picture co-render on shared canvas', () => {
   let tc: TestCanvas;
   let anim: Animation;
+  let svgPicture: Picture;
 
   beforeAll(() => {
     const TVG = getTVG();
@@ -164,15 +182,16 @@ describe('Animation and SVG Picture co-render on shared canvas', () => {
     anim.load(LOTTIE_VISIBLE);
     anim.picture!.size(50, 100).translate(0, 0);
 
-    const svgPicture = new TVG.Picture();
+    svgPicture = new TVG.Picture();
     svgPicture.load(TEST_SVG, { type: 'svg' }).size(50, 100).translate(50, 0);
 
     tc.tvg.add(anim.picture!).add(svgPicture);
   });
 
   afterAll(() => {
-    destroyTestCanvas(tc);
     anim.dispose();
+    svgPicture.dispose();
+    destroyTestCanvas(tc);
   });
 
   it.skipIf(!canRender())('add(animation, svgPicture).update().render() completes without error', () => {
@@ -198,8 +217,8 @@ describe('Re-render after transform change produces different pixels', () => {
   });
 
   afterAll(() => {
-    destroyTestCanvas(tc);
     anim.dispose();
+    destroyTestCanvas(tc);
   });
 
   it.skipIf(!canCheckPixels())('pixel output differs after translate', () => {

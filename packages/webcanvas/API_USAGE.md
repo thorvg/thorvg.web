@@ -17,6 +17,7 @@ TypeScript/WebAssembly API for high-performance vector graphics rendering
 - [Font](#font)
 - [Paint (Base Class)](#paint-base-class)
 - [Constants & Enums](#constants--enums)
+- [Lifecycle and Memory Management](#lifecycle-and-memory-management)
 
 ---
 
@@ -252,7 +253,7 @@ Destroys the canvas and frees WASM memory.
 canvas.destroy();
 ```
 
-**Note:** The module remains active, so you can create new canvases.
+**Note:** Dispose your objects first. The module remains active, so you can create new canvases. See [Cleanup Order](#cleanup-order).
 
 ---
 
@@ -1235,6 +1236,8 @@ Destroys the animation and frees resources.
 animation.dispose();
 ```
 
+**Note:** Call this before `canvas.destroy()`. See [Cleanup Order](#cleanup-order).
+
 ---
 
 ### Animation Usage Example
@@ -1987,34 +1990,40 @@ type RendererType = 'gl' | 'wg';
 
 ---
 
-## Memory Management
+## Lifecycle and Memory Management
 
-ThorVG WebCanvas provides automatic memory management.
+### Lifecycle
 
-### Automatic Cleanup (Recommended)
-
-```typescript
-{
-  const shape = new TVG.Shape();
-  canvas.add(shape);
-  // GC + FinalizationRegistry handles cleanup at block end
-}
+```text
+ThorVG.init()              Load the WASM module
+  new TVG.Canvas()         Create the canvas
+    new TVG.Shape(), ...   Create objects
+    canvas.add(), render() Draw
+    object.dispose()       Release the objects
+  canvas.destroy()         Release the canvas
+TVG.term()                 Unload the module
 ```
 
-### Manual Cleanup
+### Cleanup Order
 
-For large objects or when immediate cleanup is needed:
+Release the objects first and the canvas last:
 
 ```typescript
-// Cleanup Paint objects
-shape.dispose();
-
-// Destroy Canvas
-canvas.destroy();
-
-// Cleanup Animation
 animation.dispose();
+shape.dispose();
+canvas.destroy();
 ```
+
+**Note:** With WebGL and WebGPU, releasing a rendered object after `canvas.destroy()` throws an error.
+
+| Object | Release with | Garbage collected |
+|---|---|---|
+| `Canvas` | `destroy()` | No |
+| `Animation`, `LottieAnimation` | `dispose()` | Not while playing |
+| `Video` | `dispose()` | Not once loaded |
+| `Shape`, `Scene`, `Picture`, `Text` | `dispose()` | Yes, at an unspecified time |
+
+Do not dispose `animation.picture` or `video.picture`. They are released with their owner.
 
 ---
 

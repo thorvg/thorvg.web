@@ -21,6 +21,10 @@
  *      .fill(255, 0, 0, 255);
  *
  * canvas.add(shape).render();
+ *
+ * // Later, when you are done: objects first, canvas last
+ * shape.dispose();
+ * canvas.destroy();
  * ```
  *
  * @example
@@ -538,6 +542,7 @@ export class Canvas {
 
   /**
    * Destroys the canvas and frees its WASM memory.
+   * Dispose your objects first.
    *
    * After calling destroy(), this canvas instance cannot be used.
    * The ThorVG module remains loaded and new canvases can be created.
