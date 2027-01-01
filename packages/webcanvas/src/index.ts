@@ -33,6 +33,10 @@
  * shape.appendRect(100, 100, 200, 150)
  *      .fill(255, 0, 0, 255);
  * canvas.add(shape).render();
+ *
+ * // Later, when you are done: objects first, canvas last
+ * shape.dispose();
+ * canvas.destroy();
  * ```
  *
  * @module

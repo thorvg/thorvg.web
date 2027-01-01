@@ -59,6 +59,9 @@ export interface AnimationSegment {
  *     canvas.add(picture);
  *     animation.play();
  *   });
+ *
+ * // Later, when you are done
+ * animation.dispose();
  * ```
  *
  * @example

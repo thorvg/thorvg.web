@@ -10,6 +10,9 @@ const App = () => {
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
+    let unmounted = false;
+    let cleanup: (() => void) | undefined;
+
     const initWebCanvas = async () => {
       try {
         // Initialize ThorVG with WebGL renderer
@@ -21,6 +24,9 @@ const App = () => {
             return wcanvasWasmUrl.replace('thorvg.wasm', filename || '');
           }
         });
+
+        // The component may have been unmounted while loading
+        if (unmounted) return;
 
         // Create canvas using CSS selector
         const canvas = new TVG.Canvas('#webcanvas', {
@@ -41,6 +47,13 @@ const App = () => {
 
         // Render
         canvas.add(rect).add(circle).render();
+
+        // Release the shapes first, then the canvas
+        cleanup = () => {
+          rect.dispose();
+          circle.dispose();
+          canvas.destroy();
+        };
         setInitialized(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to initialize WebCanvas');
@@ -49,6 +62,11 @@ const App = () => {
     };
 
     initWebCanvas();
+
+    return () => {
+      unmounted = true;
+      cleanup?.();
+    };
   }, []);
 
   return (

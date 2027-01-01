@@ -115,11 +115,11 @@ animation.play((frame) => {
 ```
 
 ### Memory Management
-- Use `canvas.destroy()` to free canvas WASM resources
-- Use `animation.dispose()` to free animation resources
-- Use `paint.dispose()` for shapes, pictures, text (optional — FinalizationRegistry handles GC)
+- Dispose every object first and destroy the canvas last: `animation.dispose()`, `paint.dispose()`, then `canvas.destroy()`
+- A canvas and a playing animation are not garbage collected
+- `dispose()` does not remove an object from the canvas — if the canvas stays in use, call `canvas.remove(paint)` first
 - Animation owns its `picture` — do NOT dispose the picture separately
-- Call `TVG.term()` to terminate the entire WASM engine when completely done
+- Call `TVG.term()` to unload the WASM module when completely done
 
 ### Method Chaining
 All setter methods return `this` for fluent chaining:
@@ -195,6 +195,8 @@ Call `ThorVG.init()` before any API use. It's async and must be awaited.
 - Without the callback, the canvas won't re-render each frame
 
 ### Memory leaks
-- Call `canvas.destroy()` when removing the canvas element
-- Call `animation.dispose()` when done with animations
-- For SPAs, clean up in unmount/cleanup handlers (React `useEffect` return, etc.)
+- Call `animation.dispose()` when done, then `canvas.destroy()` last
+- In component frameworks, clean up in the unmount handler (React `useEffect` return, etc.)
+
+### `bindFramebuffer` or `unconfigure` error on cleanup
+- An object was released after its canvas was destroyed — dispose every object before `canvas.destroy()`

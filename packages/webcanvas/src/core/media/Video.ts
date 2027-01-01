@@ -52,6 +52,9 @@ export interface VideoResource {
  * await video.load(bytes);
  * video.picture?.size(800, 600);
  * video.loop(true).play();
+ *
+ * // Later, when you are done
+ * video.dispose();
  * ```
  *
  * @beta

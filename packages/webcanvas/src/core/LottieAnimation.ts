@@ -54,6 +54,9 @@ export interface LottieMarker {
  *
  * animation.segment('walk-cycle');
  * animation.play(() => canvas.update().render());
+ *
+ * // Later, when you are done
+ * animation.dispose();
  * ```
  *
  * @example
