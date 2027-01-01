@@ -275,7 +275,6 @@ export interface ThorVGCAPI {
   _tvg_lottie_animation_tween_to(animation: number, to: number): number;
   _tvg_lottie_animation_tween_go(animation: number, progress: number): number;
   _tvg_lottie_animation_set_quality(animation: number, value: number): number;
-  _tvg_lottie_animation_expressions_supported(): number;
   _tvg_lottie_animation_set_audio_resolver(animation: number, resolver: number, data: number): number;
   _tvg_lottie_animation_set_volume(animation: number, volume: number): number;
   _tvg_lottie_animation_get_volume(animation: number): number;
