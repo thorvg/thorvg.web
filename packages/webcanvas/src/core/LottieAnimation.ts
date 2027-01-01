@@ -365,23 +365,6 @@ export class LottieAnimation extends Animation {
   }
 
   /**
-   * Check whether Lottie expressions are supported in this build.
-   *
-   * @returns `true` if expression support is enabled, otherwise `false`
-   *
-   * @example
-   * ```typescript
-   * if (TVG.LottieAnimation.expressions()) {
-   *   console.log('Lottie expressions are supported');
-   * }
-   * ```
-   */
-  public static expressions(): boolean {
-    const Module = getModule();
-    return Boolean(Module._tvg_lottie_animation_expressions_supported());
-  }
-
-  /**
    * Retrieves the master playback volume of the Lottie animation.
    * @returns The current master playback volume, otherwise 0 if the animation is not loaded.
    * @beta
