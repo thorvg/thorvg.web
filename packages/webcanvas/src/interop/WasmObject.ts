@@ -42,7 +42,7 @@ export abstract class WasmObject {
     this.#disposed = true;
 
     if (this.#ptr) {
-      this._cleanup(this.#ptr);
+      if (this.#registryToken) this._cleanup(this.#ptr); // otherwise freed by its owner
       this.#ptr = 0;
     }
 

@@ -115,6 +115,7 @@ export class Video {
 
       if (picturePtr) {
         this.#picture = new Picture(picturePtr, true); // skipRegistry: Video owns it
+        this.#picture._owner = this;
       }
     }
     return this.#picture;
@@ -310,7 +311,10 @@ export class Video {
     return this.#duration;
   }
 
-  /** Dispose of the video, its worker and WASM resources. */
+  /**
+   * Dispose of the video, its worker and WASM resources.
+   * The picture is disposed as well, so remove it from the canvas or scene first.
+   */
   public dispose(): void {
     this.#state = 'disposed';
     this.#abortLoad?.(new Error('Video disposed'));
@@ -327,6 +331,7 @@ export class Video {
       Paint.releaseData(Module._tvg_video_get_picture(this.#ptr));
       Module._tvg_video_del(this.#ptr);
       this.#ptr = 0;
+      this.#picture?.dispose();
       this.#picture = null;
     }
     this.#frame = null;
